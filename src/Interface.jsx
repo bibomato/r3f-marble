@@ -1,9 +1,8 @@
 import { useKeyboardControls } from '@react-three/drei'
 import useGame from './stores/useGame'
+import Leaderboard from './Leaderboard.jsx'
 import { useEffect, useRef } from 'react'
 import { addEffect } from '@react-three/fiber'
-
-const formatTime = (ms) => ms === null ? '--' : (ms / 1000).toFixed(2)
 
 export default function Interface()
 {
@@ -45,13 +44,11 @@ export default function Interface()
     const restart = useGame((state) => state.restart)
     const phase = useGame((state) => state.phase)
     const falls = useGame((state) => state.falls)
-    const bestTime = useGame((state) => state.bestTime)
-    const isNewBest = useGame((state) => state.isNewBest)
-    const loadBestTime = useGame((state) => state.loadBestTime)
+    const loadTopPlayers = useGame((state) => state.loadTopPlayers)
 
     useEffect(() => 
     {
-        loadBestTime()
+        loadTopPlayers()
     }, [])
 
     const forward = useKeyboardControls((state) => state.forward)
@@ -71,14 +68,12 @@ export default function Interface()
         {/* TIME */}
         <div ref={ time } className="time">0.00</div>
 
-        {/* STATS */}
-        { phase !== 'playing' && <div className="stats">
-            <span>{ isNewBest ? 'New best time' : 'Best time' } { formatTime(bestTime) }</span>
-            <span>Falls { falls }</span>
+        {/* STATS AND RESTART BUTTON */}
+        { phase !== 'playing' && <div className="results">
+            <div className="falls">Falls { falls }</div>
+            <Leaderboard />
+            { phase === 'ended' && <div className="restart" onClick={ restart }>Restart</div> }
         </div> }
-
-        {/* RESTART BUTTON */}
-        { phase === 'ended' && <div className="restart" onClick={ restart }>Restart</div> }
 
         {/* RESET BUTTON */}
         <div className="reset">
