@@ -1,6 +1,21 @@
 import { create } from 'zustand'
 import { subscribeWithSelector } from 'zustand/middleware'
-import { fetchBestTime, submitTime } from '../bestTime.js'
+import { fetchTopPlayers, submitTime } from '../leaderboard.js'
+
+const nameKey = 'playerName'
+
+// Storage can be blocked, for example in a private window
+const readName = () =>
+{
+    try { return localStorage.getItem(nameKey) || '' }
+    catch { return '' }
+}
+
+const storeName = (name) =>
+{
+    try { localStorage.setItem(nameKey, name) }
+    catch(error) { console.warn(error) }
+}
 
 export default create(subscribeWithSelector((set, get) =>
 {
@@ -20,19 +35,47 @@ export default create(subscribeWithSelector((set, get) =>
          * Stats
          */
         falls: 0, // Since the last finish
-        bestTime: null, // Shared by all players, in milliseconds
-        isNewBest: false,
+        topPlayers: [], // Fastest players, as { name, ms }
+        playerName: readName(),
+        isEditingName: false,
+        unsavedTime: null, // Finished without a name yet, in milliseconds
 
-        loadBestTime: async () =>
+        loadTopPlayers: async () =>
         {
             try
             {
-                set({ bestTime: await fetchBestTime() })
+                set({ topPlayers: await fetchTopPlayers() })
             }
             catch(error)
             {
                 console.warn(error)
             }
+        },
+
+        saveTime: async (time) =>
+        {
+            try
+            {
+                await submitTime(get().playerName, time)
+            }
+            catch(error)
+            {
+                console.warn(error)
+            }
+
+            await get().loadTopPlayers()
+        },
+
+        editPlayerName: () => set({ isEditingName: true }),
+
+        savePlayerName: (playerName) =>
+        {
+            const time = get().unsavedTime
+            storeName(playerName)
+            set({ playerName, isEditingName: false, unsavedTime: null })
+
+            if(time !== null)
+                get().saveTime(time)
         },
 
         start: () =>
@@ -57,7 +100,8 @@ export default create(subscribeWithSelector((set, get) =>
                         phase: 'ready',
                         blocksSeed: Math.random(),
                         falls: state.phase === 'ended' ? 0 : state.falls,
-                        isNewBest: false
+                        isEditingName: false,
+                        unsavedTime: null
                     }
                 }
                 return {}
@@ -73,30 +117,19 @@ export default create(subscribeWithSelector((set, get) =>
             }
         },
 
-        end: async () =>
+        end: () =>
         {
             if(get().phase !== 'playing')
                 return
 
             const endTime = Date.now()
             const time = endTime - get().startTime
-            const previousBest = get().bestTime
             set({ phase: 'ended', endTime })
 
-            try
-            {
-                const bestTime = await submitTime(time)
-                const isSameRun = get().phase === 'ended' && get().endTime === endTime
-
-                set({
-                    bestTime,
-                    isNewBest: isSameRun && bestTime === time && bestTime !== previousBest
-                })
-            }
-            catch(error)
-            {
-                console.warn(error)
-            }
+            if(get().playerName)
+                get().saveTime(time)
+            else
+                set({ unsavedTime: time })
         },
     }
 }))

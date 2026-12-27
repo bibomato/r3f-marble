@@ -41,37 +41,100 @@ body,
  }
 
 /**
- * Stats
+ * Results
  */
-.stats
+.results
 {
     display: flex;
-    justify-content: center;
-    gap: 1.5em;
+    flex-direction: column;
+    align-items: center;
+    gap: 1vh;
     position: absolute;
-    top: 27%;
+    top: 25%;
     left: 0;
     width: 100%;
     color: #ffffff;
-    font-size: 4vh;
-    background: #00000033;
-    padding-top: 5px;
+    font-size: 3vh;
+    text-align: center;
+}
+
+.falls,
+.leaderboard
+{
+    background: #00000099;
+    padding: 5px 16px 0;
+}
+
+.leaderboard
+{
+    min-width: 30vh;
+}
+
+.leaderboard ol
+{
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.leaderboard li
+{
+    display: flex;
+    gap: 1em;
+}
+
+.leaderboard .name
+{
+    flex: 1;
+    text-align: left;
+    white-space: pre;
+}
+
+.leaderboard .you
+{
+    color: #ffe066;
+}
+
+.leaderboard input,
+.leaderboard button
+{
+    font: inherit;
+    color: #ffffff;
+    background: #ffffff44;
+    border: 1px solid #ffffff;
+    border-radius: 0;
+    padding: 2px 8px 0;
+    pointer-events: auto;
+}
+
+.leaderboard input
+{
+    width: 9em;
+}
+
+.leaderboard input::placeholder
+{
+    color: #ffffffcc;
+}
+
+.leaderboard button
+{
+    cursor: pointer;
+}
+
+.nameForm,
+.player
+{
+    padding: 6px 0;
 }
 
 /**
  * Restart
  */
-
 .restart
 {
-    display: flex;
-    justify-content: center;
-    position: absolute;
-    top: 40%;
-    left: 0;
     width: 100%;
-    color: #ffffff;
-    font-size: 80px;
+    font-size: min(80px, 10vh);
     background: #00000033;
     padding-top: 10px;
     pointer-events: auto;

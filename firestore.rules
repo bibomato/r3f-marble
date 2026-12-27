@@ -2,16 +2,28 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /bestTimes/main {
-      function validTime() {
-        return request.resource.data.keys().hasOnly(['ms'])
-          && request.resource.data.ms is int
-          && request.resource.data.ms >= 2000;
-      }
+    function validTime() {
+      return request.resource.data.keys().hasOnly(['ms'])
+        && request.resource.data.ms is int
+        && request.resource.data.ms >= 2000;
+    }
 
+    function fasterTime() {
+      return validTime() && request.resource.data.ms < resource.data.ms;
+    }
+
+    // Each player's best time, with the player's name as the document ID
+    match /players/{name} {
+      allow list: if request.query.limit <= 5;
+      allow create: if validTime() && name.matches('^[\\p{L}\\p{N}][\\p{L}\\p{N} _-]{0,11}$');
+      allow update: if fasterTime();
+    }
+
+    // Single best time used by the first version of the game
+    match /bestTimes/main {
       allow get: if true;
       allow create: if validTime();
-      allow update: if validTime() && request.resource.data.ms < resource.data.ms;
+      allow update: if fasterTime();
     }
   }
 }
