@@ -3,6 +3,8 @@ import useGame from './stores/useGame'
 import { useEffect, useRef } from 'react'
 import { addEffect } from '@react-three/fiber'
 
+const formatTime = (ms) => ms === null ? '--' : (ms / 1000).toFixed(2)
+
 export default function Interface()
 {
 
@@ -42,6 +44,15 @@ export default function Interface()
 
     const restart = useGame((state) => state.restart)
     const phase = useGame((state) => state.phase)
+    const falls = useGame((state) => state.falls)
+    const bestTime = useGame((state) => state.bestTime)
+    const isNewBest = useGame((state) => state.isNewBest)
+    const loadBestTime = useGame((state) => state.loadBestTime)
+
+    useEffect(() => 
+    {
+        loadBestTime()
+    }, [])
 
     const forward = useKeyboardControls((state) => state.forward)
     const backward = useKeyboardControls((state) => state.backward)
@@ -59,6 +70,12 @@ export default function Interface()
 
         {/* TIME */}
         <div ref={ time } className="time">0.00</div>
+
+        {/* STATS */}
+        { phase !== 'playing' && <div className="stats">
+            <span>{ isNewBest ? 'New best time' : 'Best time' } { formatTime(bestTime) }</span>
+            <span>Falls { falls }</span>
+        </div> }
 
         {/* RESTART BUTTON */}
         { phase === 'ended' && <div className="restart" onClick={ restart }>Restart</div> }
