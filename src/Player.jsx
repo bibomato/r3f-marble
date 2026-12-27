@@ -16,8 +16,6 @@ export default function Player()
     const end = useGame((state) => state.end)
     const restart = useGame((state) => state.restart)
     const blocksCount = useGame((state) => state.blocksCount)
-    const forceReset = useKeyboardControls((state) => state.forceReset)
-    let gameEnded = false
 
     const jump = () =>
     {
@@ -30,6 +28,7 @@ export default function Player()
         if(hit.toi < 0.15)
         {
             body.current.applyImpulse({ x: 0, y: 0.5, z: 0 })
+            start()
         }
     }
 
@@ -62,14 +61,13 @@ export default function Player()
             }
         )
 
-        const unsubscribeAny = subscribeKeys(
-            (state) => state,
-            ({ forward, backward, leftward, rightward, jump }) => 
+        // Fires once per key press, so holding R doesn't keep resetting
+        const unsubscribeForceReset = subscribeKeys(
+            (state) => state.forceReset,
+            (value) =>
             {
-                if (forward || backward || leftward || rightward || jump)
-                {
-                    start()
-                }
+                if(value)
+                    restart()
             }
         )
 
@@ -77,7 +75,7 @@ export default function Player()
         {
             unsubscribeReset()
             unsubscribeJump()
-            unsubscribeAny()
+            unsubscribeForceReset()
         }
     }, [])
 
@@ -118,6 +116,12 @@ export default function Player()
         body.current.applyImpulse(impulse)
         body.current.applyTorqueImpulse(torque)
 
+        // Start the timer as soon as the ball is pushed, even if the key was already held during a reset
+        if(forward || backward || leftward || rightward)
+        {
+            start()
+        }
+
         const bodyPosition = body.current.translation()
 
         /**
@@ -143,10 +147,9 @@ export default function Player()
          */
         if (bodyPosition.z < - (blocksCount * 4 + 2)) {
             end()
-            gameEnded = true
         }
     
-        if (bodyPosition.y < -4 && !gameEnded || forceReset) {
+        if (bodyPosition.y < -4 && useGame.getState().phase !== 'ended') {
             restart()
         }
     })
