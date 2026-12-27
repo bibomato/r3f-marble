@@ -15,6 +15,7 @@ export default function Player()
     const start = useGame((state) => state.start)
     const end = useGame((state) => state.end)
     const restart = useGame((state) => state.restart)
+    const fall = useGame((state) => state.fall)
     const blocksCount = useGame((state) => state.blocksCount)
 
     const jump = () =>
@@ -149,8 +150,8 @@ export default function Player()
             end()
         }
     
-        if (bodyPosition.y < -4 && useGame.getState().phase !== 'ended') {
-            restart()
+        if (bodyPosition.y < -4) {
+            fall()
         }
     })
 
